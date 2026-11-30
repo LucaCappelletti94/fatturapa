@@ -124,14 +124,14 @@ fn str_and_string_forms_match_the_slice_forms() {
     );
 }
 
-/// `FPR02` is officially invalid against `Schema_VFPR12_v1.2.3.xsd`, because
+/// `FPR02` is officially invalid against `Schema_VFPR12_v1.2.4.xsd`, because
 /// it places `PECDestinatario` before `ContattiTrasmittente` inside
 /// `DatiTrasmissione`, and the generated deserialiser must reject it with an
 /// unexpected-element error naming the offending element.
 #[test]
 fn sample_fpr02_rejected() {
     let err = FatturaElettronica::from_xml_slice(&support::sample_bytes("IT01234567890_FPR02.xml"))
-        .expect_err("the sample violates the element order of 1.2.3");
+        .expect_err("the sample violates the element order of 1.2.4");
     let text = err.to_string();
     assert!(
         text.contains("ContattiTrasmittente"),

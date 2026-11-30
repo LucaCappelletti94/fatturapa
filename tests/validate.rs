@@ -2416,6 +2416,25 @@ fn code_00460_simplified_regime_rf20() {
     assert_absent(&validate_simplified(&doc), "00460");
 }
 
+/// 00460: the cap still applies to the forfetario of the third sector
+/// `RF21`, since the waiver names only `RF19` and `RF20`.
+#[test]
+fn code_00460_simplified_regime_rf21() {
+    let mut doc = doc_simplified();
+    doc.content.fattura_elettronica_body[0]
+        .content
+        .dati_beni_servizi[0]
+        .content
+        .importo = amount("500.00");
+    doc.content
+        .fattura_elettronica_header
+        .content
+        .cedente_prestatore
+        .content
+        .regime_fiscale = sg::RegimeFiscaleType::Rf21;
+    assert_has(&validate_simplified(&doc), "00460");
+}
+
 /// 00460: the cap is per `FatturaElettronicaBody`. Two bodies of 300.00 each
 /// stay under it although their combined total exceeds it.
 #[test]

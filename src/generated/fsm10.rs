@@ -1,4 +1,4 @@
-//! Generated from `spec/Schema_VFSM10v_1.0.2.xsd`, version 1.0.2.
+//! Generated from `spec/Schema_VFSM10_v1.0.3.xsd`, version 1.0.3.
 use crate::{amount::Amount, date::Date};
 use std::borrow::Cow;
 use xsd_parser_types::{
@@ -394,39 +394,7 @@ impl WithDeserializer for AltriDatiIdentificativiTypeContent {
 }
 pub type Amount2DecimalType = Amount;
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub enum Art73Type {
-    Si,
-}
-impl SerializeBytes for Art73Type {
-    fn serialize_bytes(
-        &self,
-        helper: &mut SerializeHelper,
-    ) -> Result<Option<Cow<'_, str>>, Error> {
-        match self {
-            Self::Si => Ok(Some(Cow::Borrowed("SI"))),
-        }
-    }
-}
-impl WithSerializeToBytes for Art73Type {}
-impl DeserializeBytes for Art73Type {
-    fn deserialize_bytes(
-        helper: &mut DeserializeHelper,
-        bytes: &[u8],
-    ) -> Result<Self, Error> {
-        match bytes {
-            b"SI" => Ok(Self::Si),
-            x => {
-                Err(
-                    Error::from(
-                        ErrorKind::UnknownOrInvalidValue(RawByteStr::from_slice(x)),
-                    ),
-                )
-            }
-        }
-    }
-}
-impl WithDeserializerFromBytes for Art73Type {}
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum BolloVirtualeType {
     Si,
 }
@@ -1351,6 +1319,7 @@ impl WithDeserializer for FatturaElettronicaTypeContent {
     type Deserializer = quick_xml_deserialize::FatturaElettronicaTypeContentDeserializer;
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum FormatoTrasmissioneType {
     Fsm10,
 }
@@ -1697,6 +1666,7 @@ impl WithDeserializer for IscrizioneReaTypeContent {
     type Deserializer = quick_xml_deserialize::IscrizioneReaTypeContentDeserializer;
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum NaturaType {
     N1,
     N2,
@@ -1849,6 +1819,7 @@ impl WithDeserializer for RappresentanteFiscaleTypeContent {
 }
 pub type RateType = Amount;
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum RegimeFiscaleType {
     Rf01,
     Rf02,
@@ -1869,6 +1840,7 @@ pub enum RegimeFiscaleType {
     Rf18,
     Rf19,
     Rf20,
+    Rf21,
 }
 impl SerializeBytes for RegimeFiscaleType {
     fn serialize_bytes(
@@ -1895,6 +1867,7 @@ impl SerializeBytes for RegimeFiscaleType {
             Self::Rf18 => Ok(Some(Cow::Borrowed("RF18"))),
             Self::Rf19 => Ok(Some(Cow::Borrowed("RF19"))),
             Self::Rf20 => Ok(Some(Cow::Borrowed("RF20"))),
+            Self::Rf21 => Ok(Some(Cow::Borrowed("RF21"))),
         }
     }
 }
@@ -1924,6 +1897,7 @@ impl DeserializeBytes for RegimeFiscaleType {
             b"RF18" => Ok(Self::Rf18),
             b"RF19" => Ok(Self::Rf19),
             b"RF20" => Ok(Self::Rf20),
+            b"RF21" => Ok(Self::Rf21),
             x => {
                 Err(
                     Error::from(
@@ -1936,6 +1910,7 @@ impl DeserializeBytes for RegimeFiscaleType {
 }
 impl WithDeserializerFromBytes for RegimeFiscaleType {}
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum SocioUnicoType {
     Su,
     Sm,
@@ -1972,6 +1947,7 @@ impl DeserializeBytes for SocioUnicoType {
 }
 impl WithDeserializerFromBytes for SocioUnicoType {}
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum SoggettoEmittenteType {
     Cc,
     Tz,
@@ -2008,6 +1984,7 @@ impl DeserializeBytes for SoggettoEmittenteType {
 }
 impl WithDeserializerFromBytes for SoggettoEmittenteType {}
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum StatoLiquidazioneType {
     Ls,
     Ln,
@@ -2050,6 +2027,7 @@ pub type String20Type = String;
 pub type String60LatinType = String;
 pub type String80LatinType = String;
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum TipoDocumentoType {
     Td07,
     Td08,

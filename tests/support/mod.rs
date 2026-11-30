@@ -142,14 +142,14 @@ pub(crate) fn catalog() -> PathBuf {
     Path::new("spec/catalog.xml").to_path_buf()
 }
 
-/// The ordinary invoice schema `Schema_VFPR12_v1.2.3.xsd`.
+/// The ordinary invoice schema `Schema_VFPR12_v1.2.4.xsd`.
 pub(crate) fn fpr12_schema() -> PathBuf {
-    Path::new("spec/Schema_VFPR12_v1.2.3.xsd").to_path_buf()
+    Path::new("spec/Schema_VFPR12_v1.2.4.xsd").to_path_buf()
 }
 
-/// The simplified invoice schema `Schema_VFSM10v_1.0.2.xsd`.
+/// The simplified invoice schema `Schema_VFSM10_v1.0.3.xsd`.
 pub(crate) fn fsm10_schema() -> PathBuf {
-    Path::new("spec/Schema_VFSM10v_1.0.2.xsd").to_path_buf()
+    Path::new("spec/Schema_VFSM10_v1.0.3.xsd").to_path_buf()
 }
 
 /// The SDI message schema `MessaggiTypes_v1.1.xsd`.

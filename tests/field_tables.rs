@@ -191,7 +191,7 @@ fn table_codes(pairs: &[(String, String)]) -> BTreeSet<&str> {
 #[test]
 fn ordinary_table_codes_match_the_doc_table() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("spec/RappresentazioneTabellareFattOrdinaria-1.xlsx");
+        .join("spec/RappresentazioneTabellareFattOrdinaria.xlsx");
     let pairs = table_pairs(&path);
     let rows = doc_rows();
     for (code, field) in &pairs {
@@ -215,7 +215,7 @@ fn ordinary_table_codes_match_the_doc_table() {
 #[test]
 fn simplified_table_codes_match_the_doc_table() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("spec/RappresentazioneTabellareFattSemplificata1.xlsx");
+        .join("spec/RappresentazioneTabellareFattSemplificata.xlsx");
     let pairs = table_pairs(&path);
     let rows = doc_rows();
     for (code, field) in &pairs {
@@ -240,9 +240,9 @@ fn simplified_table_codes_match_the_doc_table() {
 #[test]
 fn implemented_codes_appear_in_the_tables() {
     let ordinary = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("spec/RappresentazioneTabellareFattOrdinaria-1.xlsx");
+        .join("spec/RappresentazioneTabellareFattOrdinaria.xlsx");
     let simplified = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("spec/RappresentazioneTabellareFattSemplificata1.xlsx");
+        .join("spec/RappresentazioneTabellareFattSemplificata.xlsx");
     let ordinary_pairs = table_pairs(&ordinary);
     let ordinary_codes = table_codes(&ordinary_pairs);
     let simplified_pairs = table_pairs(&simplified);

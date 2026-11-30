@@ -764,7 +764,7 @@ fn domestic_invoice(line: Line) -> FatturaElettronica {
 /// code is written.
 #[test]
 fn every_natura_writes_its_code_in_the_document() {
-    for natura in Natura::ALL {
+    for &natura in Natura::ALL {
         let line = Line::builder()
             .description("OPERAZIONE NON TASSABILE")
             .quantity("1.00")
@@ -786,7 +786,7 @@ fn every_natura_writes_its_code_in_the_document() {
             "the {} code is written in the document",
             natura.code()
         );
-        for other in Natura::ALL {
+        for &other in Natura::ALL {
             if other == natura {
                 continue;
             }
@@ -805,9 +805,11 @@ fn every_natura_writes_its_code_in_the_document() {
 
 /// Every `RegimeFiscale` code is written into the `RegimeFiscale`
 /// element of the seller that carries it, and no other code is written.
+/// The document validates against the ordinary schema and reads the code
+/// back.
 #[test]
 fn every_regime_fiscale_writes_its_code_in_the_document() {
-    for regime in RegimeFiscale::ALL {
+    for &regime in RegimeFiscale::ALL {
         let seller = Seller::denomination(
             "ALPHA SRL".parse().expect("a valid denomination"),
             "02222222222".parse().expect("a valid partita IVA"),
@@ -833,6 +835,27 @@ fn every_regime_fiscale_writes_its_code_in_the_document() {
         .expect("the invoice passes every check")
         .to_xml_vec()
         .expect("the invoice serialises");
+        assert_eq!(
+            support::validate(&support::fpr12_schema(), &written),
+            Ok(()),
+            "the {} document validates against the schema",
+            regime.code()
+        );
+        let reread = FatturaElettronica::from_xml_slice(&written).expect("the document reads back");
+        assert_eq!(
+            reread
+                .content
+                .fattura_elettronica_header
+                .content
+                .cedente_prestatore
+                .content
+                .dati_anagrafici
+                .content
+                .regime_fiscale,
+            regime.generated(),
+            "the {} code reads back",
+            regime.code()
+        );
         let element = format!("<RegimeFiscale>{}</RegimeFiscale>", regime.code());
         assert!(
             written
@@ -841,7 +864,7 @@ fn every_regime_fiscale_writes_its_code_in_the_document() {
             "the {} code is written in the document",
             regime.code()
         );
-        for other in RegimeFiscale::ALL {
+        for &other in RegimeFiscale::ALL {
             if other == regime {
                 continue;
             }

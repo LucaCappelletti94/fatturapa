@@ -1687,6 +1687,7 @@ impl From<EuCountry> for String {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(try_from = "String", into = "String"))]
+#[non_exhaustive]
 pub enum Natura {
     /// `N1`, excluded under art. 15 DPR 633/72.
     N1,
@@ -1737,7 +1738,7 @@ pub enum Natura {
 impl Natura {
     /// The current codes of the schema, the retired generic `N2`, `N3`
     /// and `N6` aside, one per variant.
-    pub const ALL: [Self; 21] = [
+    pub const ALL: &'static [Self] = &[
         Self::N1,
         Self::N2_1,
         Self::N2_2,
@@ -1829,6 +1830,7 @@ impl fmt::Display for Natura {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(try_from = "String", into = "String"))]
+#[non_exhaustive]
 pub enum RegimeFiscale {
     /// `RF01`, the ordinary regime.
     Rf01,
@@ -1877,11 +1879,15 @@ pub enum RegimeFiscale {
     /// `RF20`, the cross-border VAT franchise regime, EU directive
     /// 2020/285.
     Rf20,
+    /// `RF21`, the forfetario of the voluntary organisations and the
+    /// associations of social promotion, art. 86 D.Lgs. 117/2017. The `SDI`
+    /// accepts it from 11 January 2027.
+    Rf21,
 }
 
 impl RegimeFiscale {
     /// The codes of the XSD enumeration, one per variant.
-    pub const ALL: [Self; 19] = [
+    pub const ALL: &'static [Self] = &[
         Self::Rf01,
         Self::Rf02,
         Self::Rf04,
@@ -1901,6 +1907,7 @@ impl RegimeFiscale {
         Self::Rf18,
         Self::Rf19,
         Self::Rf20,
+        Self::Rf21,
     ];
 
     /// The code as written in the `RegimeFiscale` element.
@@ -1926,6 +1933,7 @@ impl RegimeFiscale {
             Self::Rf18 => "RF18",
             Self::Rf19 => "RF19",
             Self::Rf20 => "RF20",
+            Self::Rf21 => "RF21",
         }
     }
 
@@ -1952,6 +1960,7 @@ impl RegimeFiscale {
             Self::Rf18 => RegimeFiscaleType::Rf18,
             Self::Rf19 => RegimeFiscaleType::Rf19,
             Self::Rf20 => RegimeFiscaleType::Rf20,
+            Self::Rf21 => RegimeFiscaleType::Rf21,
         }
     }
 }
@@ -2005,6 +2014,7 @@ impl From<RegimeFiscale> for String {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(try_from = "String", into = "String"))]
+#[non_exhaustive]
 pub enum BolloExemption {
     /// `NB1`, an insurance document whose stamp duty is absorbed in the
     /// insurance tax.
@@ -2018,7 +2028,7 @@ pub enum BolloExemption {
 
 impl BolloExemption {
     /// The codes of the guide, one per variant.
-    pub const ALL: [Self; 3] = [Self::Nb1, Self::Nb2, Self::Nb3];
+    pub const ALL: &'static [Self] = &[Self::Nb1, Self::Nb2, Self::Nb3];
 
     /// The code as written in the `TipoDato`.
     #[must_use]
@@ -3019,9 +3029,9 @@ mod tests {
 
     /// The `RegimeFiscale` codes of the XSD enumeration, in the order of
     /// `RegimeFiscale::ALL`.
-    const REGIME_FISCALI: [&str; 19] = [
+    const REGIME_FISCALI: [&str; 20] = [
         "RF01", "RF02", "RF04", "RF05", "RF06", "RF07", "RF08", "RF09", "RF10", "RF11", "RF12",
-        "RF13", "RF14", "RF15", "RF16", "RF17", "RF18", "RF19", "RF20",
+        "RF13", "RF14", "RF15", "RF16", "RF17", "RF18", "RF19", "RF20", "RF21",
     ];
 
     /// The current `Natura` codes of the schema, the retired generic
@@ -3071,7 +3081,7 @@ mod tests {
             codes, REGIME_FISCALI,
             "ALL carries the XSD enumeration, one code per variant"
         );
-        for regime in RegimeFiscale::ALL {
+        for &regime in RegimeFiscale::ALL {
             assert_eq!(
                 regime.code().parse::<RegimeFiscale>(),
                 Ok(regime),
@@ -3090,7 +3100,7 @@ mod tests {
     /// through every conversion, and a code outside the guide is refused.
     #[test]
     fn bollo_exemption_codes_round_trip() {
-        for exemption in BolloExemption::ALL {
+        for &exemption in BolloExemption::ALL {
             let code = String::from(exemption);
             assert_eq!(code, exemption.code());
             assert_eq!(BolloExemption::try_from(code.as_str()), Ok(exemption));
@@ -3112,7 +3122,7 @@ mod tests {
             codes, NATURA_CODES,
             "ALL carries the current codes, one per variant"
         );
-        for natura in Natura::ALL {
+        for &natura in Natura::ALL {
             assert_eq!(
                 natura.code().parse::<Natura>(),
                 Ok(natura),
