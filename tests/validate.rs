@@ -352,7 +352,7 @@ fn code_00401_line_with_natura_and_rate() {
 
 /// 00401 and 00430: a line or a riepilogo `Natura` at a non-zero
 /// `AliquotaIVA` is allowed when the `TipoDocumento` is `TD16`, the
-/// integration of the reverse charge invoice, per the Allegato A 1.9.1
+/// integration of the reverse charge invoice, per the Allegato A 1.10
 /// exception. The same values in the base `TD01` trigger both checks.
 #[test]
 fn code_00401_and_00430_exempt_for_td16() {
@@ -548,7 +548,7 @@ fn code_00417_buyer_without_fiscal_identifiers() {
 }
 
 /// 00418: the `TD04` dated before the linked invoice triggers it, per the
-/// ordinary field table 2.1.1.3 and the Elenco Controlli 2.0 `TD04`
+/// ordinary field table 2.1.1.3 and the Elenco Controlli 2.1 `TD04`
 /// condition; the same note dated after the linked invoice passes.
 #[test]
 fn code_00418_credit_note_before_the_linked_invoice() {

@@ -30,22 +30,22 @@ const OFF_TABLE: &[(&str, &str, &str)] = &[
     (
         "00330",
         "ordinary",
-        "Allegato A 1.9.1 defines the PECDestinatario check for the ordinary invoice (field 1.1.6), and no table row lists the code",
+        "Allegato A 1.10 defines the PECDestinatario check for the ordinary invoice (field 1.1.6), and no table row lists the code",
     ),
     (
         "00330",
         "simplified",
-        "Allegato A 1.9.1 defines the PECDestinatario check for the simplified invoice (field 1.1.5), and no table row lists the code",
+        "Allegato A 1.10 defines the PECDestinatario check for the simplified invoice (field 1.1.5), and no table row lists the code",
     ),
     (
         "00409",
         "ordinary",
-        "Allegato A 1.9.1 and the Elenco Controlli define the duplicate invoice in the lot check, and no table row lists the code",
+        "Allegato A 1.10 and the Elenco Controlli define the duplicate invoice in the lot check, and no table row lists the code",
     ),
     (
         "00409",
         "simplified",
-        "Allegato A 1.9.1 and the Elenco Controlli define the duplicate invoice in the lot check, and no table row lists the code",
+        "Allegato A 1.10 and the Elenco Controlli define the duplicate invoice in the lot check, and no table row lists the code",
     ),
 ];
 

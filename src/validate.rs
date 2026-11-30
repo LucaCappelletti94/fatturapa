@@ -3,29 +3,29 @@
 //! enforce.
 //!
 //! The module implements every check of the official *Elenco dei controlli
-//! effettuati sul file fattura del Sistema di Interscambio*, version 2.0,
+//! effettuati sul file fattura del Sistema di Interscambio*, version 2.1,
 //! that the document alone can decide, and reports each violation with its
 //! SDI error code, a short English message and the path of the offending
 //! element. `validate` returns every violation it finds, not only the first.
 //!
 //! The 00471 and 00472 criteria follow the *Allegato A* technical
-//! specification 1.9.1, history row 1.7.1 of 01/10/2022, rather than the
-//! version 2.0 list, which predates the extension to `TD01`, `TD02`, `TD03`,
+//! specification 1.10, history row 1.7.1 of 01/10/2022, rather than the
+//! version 2.1 list, which predates the extension to `TD01`, `TD02`, `TD03`,
 //! `TD06`, `TD24`, `TD25` and `TD28` of the ordinary invoice, `TD07` of the
 //! simplified invoice and `TD27` for 00472.
 //!
 //! The 00401 and 00430 criteria carry the `TD16` exception of the *Allegato
-//! A* 1.9.1 text, which the version 2.0 list does not state, and the 00400,
+//! A* 1.10 text, which the version 2.1 list does not state, and the 00400,
 //! 00401 and 00409 checks apply to the simplified invoice per the *Allegato
-//! A* 1.9.1 descriptions, which the version 2.0 list scopes to the ordinary
+//! A* 1.10 descriptions, which the version 2.1 list scopes to the ordinary
 //! invoice.
 //!
 //! The check 00313 is not in the Elenco Controlli. The crate implements it
-//! per the operative specification *Allegato A*, version 1.9.1, which
+//! per the operative specification *Allegato A*, version 1.10, which
 //! updated the control for the simplified invoice on 01/01/2022.
 //!
 //! The check 00330 is not in the Elenco Controlli. The crate implements it
-//! per the operative specification *Allegato A*, version 1.9.1, whose
+//! per the operative specification *Allegato A*, version 1.10, whose
 //! `PECDestinatario` paragraph forbids the SDI operational mailboxes of
 //! the pattern `sdixx@pec.fatturapa.it`.
 //!
@@ -116,10 +116,10 @@
 //!
 //! | Code | Meaning | Ordinary invoice | Simplified invoice | Source |
 //! |---|---|---|---|---|
-//! | `RIFERIMENTO-NORMATIVO` | a `Natura` without its `RiferimentoNormativo` | implemented, on the `DatiRiepilogo` | implemented, on the `DatiBeniServizi` | *Allegato A* 1.9.1, the `RiferimentoNormativo` is mandatory for the operations of the `Natura` element |
+//! | `RIFERIMENTO-NORMATIVO` | a `Natura` without its `RiferimentoNormativo` | implemented, on the `DatiRiepilogo` | implemented, on the `DatiBeniServizi` | *Allegato A* 1.10, the `RiferimentoNormativo` is mandatory for the operations of the `Natura` element |
 //! | `CAP-ESTERO` | a seat or permanent establishment abroad with a `CAP` other than `00000` | implemented | implemented | the Agenzia [FAQ on the compilation of the electronic invoice](https://www.agenziaentrate.gov.it/portale/schede/comunicazioni/fatture-e-corrispettivi/faq-fe/risposte-alle-domande-piu-frequenti-categoria/compilazione-della-fattura-elettronica), the generic `00000` for the address abroad |
-//! | `PROVINCIA-ESTERA` | a seat or permanent establishment abroad with a `Provincia` | implemented | implemented | *Allegato A* 1.9.1, the `Provincia` is written only for a seat in Italy |
-//! | `TRASMITTENTE-CF` | an Italian `IdTrasmittente` carrying the `partita IVA` of a party whose `CodiceFiscale` differs | implemented | implemented | *Allegato A* 1.9.1, the `IdCodice` of a transmitter established in Italy is its codice fiscale |
+//! | `PROVINCIA-ESTERA` | a seat or permanent establishment abroad with a `Provincia` | implemented | implemented | *Allegato A* 1.10, the `Provincia` is written only for a seat in Italy |
+//! | `TRASMITTENTE-CF` | an Italian `IdTrasmittente` carrying the `partita IVA` of a party whose `CodiceFiscale` differs | implemented | implemented | *Allegato A* 1.10, the `IdCodice` of a transmitter established in Italy is its codice fiscale |
 //! | `BOLLO` | more than 77.47 euros of operations subject to the stamp duty without the `DatiBollo` | implemented | implemented, on the `BolloVirtuale` | the Agenzia guide [*L'imposta di bollo sulle fatture elettroniche*](https://www.agenziaentrate.gov.it/portale/documents/d/guest/l-imposta_di_bollo_sulle_fatture_elettronichegiugno2026), June 2026 |
 //!
 //! The `BOLLO` rule follows the list B of the guide. It sums the
@@ -234,7 +234,7 @@ fn is_generic_natura(natura: Option<&NaturaType>, data: Date) -> bool {
 }
 
 /// Whether the `PECDestinatario` `pec` is one of the SDI operational
-/// mailboxes, check 00330. The *Allegato A* 1.9.1 `PECDestinatario`
+/// mailboxes, check 00330. The *Allegato A* 1.10 `PECDestinatario`
 /// paragraph forbids the addresses of the pattern
 /// `sdixx@pec.fatturapa.it`, the load balanced set of mailboxes the SDI
 /// uses to receive the files, the first being `sdi01`. The check is the
@@ -453,10 +453,11 @@ fn check_simplified_body(
 ///
 /// The total is the sum of the body `DatiBeniServizi` `Importo`, and it must
 /// not exceed the 400.00 euros of art. 21 bis DPR 633/72, the limit raised from
-/// 100 by the DM MEF 10/5/2019 and restated by the Allegato A 1.9.1 codice
-/// 00460. It is per body, the field 2.2.2 `<Importo>` of the Rappresentazione
-/// tabellare of the simplified invoice, summed over the `DatiBeniServizi` when
-/// the element is present more than once. It is waived when the body carries a
+/// 100 by the DM MEF 10/5/2019 and restated by the Allegato A 1.10 codice
+/// 00460 under art. 73 D.Lgs. 10/2026. It is per body, the field 2.2.2
+/// `<Importo>` of the Rappresentazione tabellare of the simplified invoice,
+/// summed over the `DatiBeniServizi` when the element is present more than
+/// once. It is waived when the body carries a
 /// `DatiFatturaRettificata`, the correction of an already-issued invoice, or
 /// when the seller is in the forfettario regime `RF19` or the transfrontaliero
 /// franchigia IVA regime `RF20`.
@@ -630,7 +631,7 @@ fn check_numero(numero: &str, bpath: &str, v: &mut Vec<Violation>) {
 }
 
 /// The line checks 00400, 00401, 00423, 00424, 00438, 00445 and 00474.
-/// 00401 carries the `TD16` exception of the Allegato A 1.9.1 text, which
+/// 00401 carries the `TD16` exception of the Allegato A 1.10 text, which
 /// allows a line `Natura` at a non-zero `AliquotaIVA` on the integration of
 /// the reverse charge invoice.
 fn check_lines(
@@ -869,7 +870,7 @@ fn check_rate_coverage(
 }
 
 /// The riepilogo checks 00420, 00421, 00422, 00424, 00429, 00430 and 00445.
-/// 00430 carries the `TD16` exception of the Allegato A 1.9.1 text, which
+/// 00430 carries the `TD16` exception of the Allegato A 1.10 text, which
 /// allows a riepilogo `Natura` at a non-zero `AliquotaIVA` on the
 /// integration of the reverse charge invoice.
 fn check_riepilogo(
@@ -999,9 +1000,9 @@ fn check_sconti(sconti: &[ScontoMaggiorazioneType], bpath: &str, v: &mut Vec<Vio
 
 /// The 00418 check: the document `Data` of a `TD04` must not be before the
 /// `Data` of any linked invoice. The ordinary field table, row 2.1.1.3
-/// `<Data>`, scopes the check to the `TD04`, and the Elenco Controlli 2.0
+/// `<Data>`, scopes the check to the `TD04`, and the Elenco Controlli 2.1
 /// states `IF ( TipoDoc == "TD04" ) IF ( DataNC < DataFattColl ) ERRORE
-/// (00418)`. The *Allegato A* 1.9.1 prose on the `DatiFattureCollegate`
+/// (00418)`. The *Allegato A* 1.10 prose on the `DatiFattureCollegate`
 /// `<Data>` reads wider, for every `TipoDocumento`.
 fn check_linked_invoice_dates(
     collegate: &[DatiDocumentiCorrelatiType],
@@ -1025,7 +1026,7 @@ fn check_linked_invoice_dates(
 }
 
 /// The `TipoDocumento` values for which 00471 rejects an identical seller
-/// and buyer, per the Allegato A 1.9.1 list.
+/// and buyer, per the Allegato A 1.10 list.
 const IDENTICAL_PARTIES_REJECTED: &[TipoDocumentoType] = &[
     TipoDocumentoType::Td01,
     TipoDocumentoType::Td02,
@@ -1043,7 +1044,7 @@ const IDENTICAL_PARTIES_REJECTED: &[TipoDocumentoType] = &[
 ];
 
 /// The `TipoDocumento` values for which 00472 requires an identical seller
-/// and buyer, per the Allegato A 1.9.1 list.
+/// and buyer, per the Allegato A 1.10 list.
 const IDENTICAL_PARTIES_REQUIRED: &[TipoDocumentoType] =
     &[TipoDocumentoType::Td21, TipoDocumentoType::Td27];
 

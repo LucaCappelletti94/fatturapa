@@ -14,7 +14,7 @@
 //! `validate_simplified` without panicking. The files on which the checks
 //! report violations are listed in [`EXPECTED_VALIDATE_FINDINGS`]; every
 //! reported violation is a true SDI finding about the file, checked against
-//! the Elenco Controlli v2.0 text.
+//! the Elenco Controlli v2.1 text.
 //!
 //! The `tappoz` `sample_data` files are named after the SDI codes that their
 //! upstream suite expects, as `_fail_BR_<code>`, `_pass` and
@@ -507,9 +507,9 @@ const EXPECTED_XSD_FAILURES: &[(&str, &str)] = &[
 
 /// The readable invoices on which `validate` or `validate_simplified` is
 /// expected to report violations, as (code, path) pairs, every one a true
-/// SDI finding checked against the Elenco Controlli v2.0 text, and against
-/// the Allegato A 1.9.1 operative specification for the 00313, 00330,
-/// 00471 and 00472 criteria, which its version 2.0 list predates. Every
+/// SDI finding checked against the Elenco Controlli v2.1 text, and against
+/// the Allegato A 1.10 operative specification for the 00313, 00330,
+/// 00471 and 00472 criteria, which its version 2.1 list predates. Every
 /// readable invoice that is not listed here is clean.
 const EXPECTED_VALIDATE_FINDINGS: &[(&str, &[(&str, &str)])] = &[
     (
@@ -2140,7 +2140,7 @@ const TAPPOZ_XSD_INVALID: &[&str] = &[
 
 /// The `tappoz` sample codes the crate does not check, with the reason, so
 /// the code oracle drops them from the expectation of the names that carry
-/// them. The reasons follow the Allegato A 1.9.1 text of each code.
+/// them. The reasons follow the Allegato A 1.10 text of each code.
 const TAPPOZ_OUT_OF_REACH: &[(&str, &str)] = &[
     ("00302", "needs the tax registry"),
     ("00304", "needs the tax registry"),
