@@ -482,6 +482,7 @@ impl WithDeserializer for ErroreTypeContent {
     type Deserializer = quick_xml_deserialize::ErroreTypeContentDeserializer;
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum EsitoCommittenteType {
     Ec01,
     Ec02,
@@ -1454,6 +1455,7 @@ impl WithDeserializer for ScartoEsitoCommittenteTypeContent {
     type Deserializer = quick_xml_deserialize::ScartoEsitoCommittenteTypeContentDeserializer;
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum ScartoType {
     En00,
     En01,

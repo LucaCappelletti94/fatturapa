@@ -1932,8 +1932,8 @@ enum Family {
 /// The schema file of the family.
 const fn schema_for(family: Family) -> &'static str {
     match family {
-        Family::Ordinary => "spec/Schema_VFPR12_v1.2.3.xsd",
-        Family::Simplified => "spec/Schema_VFSM10v_1.0.2.xsd",
+        Family::Ordinary => "spec/Schema_VFPR12_v1.2.4.xsd",
+        Family::Simplified => "spec/Schema_VFSM10_v1.0.3.xsd",
         Family::Sdi => "spec/MessaggiTypes_v1.1.xsd",
     }
 }

@@ -29,8 +29,8 @@ const W3C_XMDSIG: &str =
 
 /// The vendored schemas and the `src/generated` module each one feeds, by file name.
 const SCHEMAS: &[(&str, &str)] = &[
-    ("Schema_VFPR12_v1.2.3.xsd", "fpr12"),
-    ("Schema_VFSM10v_1.0.2.xsd", "fsm10"),
+    ("Schema_VFPR12_v1.2.4.xsd", "fpr12"),
+    ("Schema_VFSM10_v1.0.3.xsd", "fsm10"),
     ("MessaggiTypes_v1.1.xsd", "sdi"),
     ("MessaggiFatturaTypes_v1.0.xsd", "messaggi_fattura"),
 ];
@@ -211,9 +211,27 @@ fn generate(spec_dir: &Path, schema: &str) -> Result<String> {
     .with_context(|| format!("generating {schema}"))?;
     let module =
         exec_render(config.renderer, &data_types).with_context(|| format!("rendering {schema}"))?;
-    let file = syn::parse2(module.to_token_stream())
+    let mut file = syn::parse2(module.to_token_stream())
         .with_context(|| format!("parsing the generated source of {schema}"))?;
+    mark_enumerations_non_exhaustive(&mut file);
     Ok(unparse(&file))
+}
+
+/// Marks `#[non_exhaustive]` every top-level enum whose variants are all unit
+/// variants, the XSD enumerations whose code lists a new schema version
+/// extends. The enums with data are the choices of a content model and stay
+/// exhaustive.
+fn mark_enumerations_non_exhaustive(file: &mut syn::File) {
+    for item in &mut file.items {
+        if let syn::Item::Enum(enumeration) = item
+            && enumeration
+                .variants
+                .iter()
+                .all(|variant| matches!(variant.fields, syn::Fields::Unit))
+        {
+            enumeration.attrs.push(syn::parse_quote!(#[non_exhaustive]));
+        }
+    }
 }
 
 /// Resolver that mirrors `spec/catalog.xml`: the W3C XML-DSig URL maps onto the

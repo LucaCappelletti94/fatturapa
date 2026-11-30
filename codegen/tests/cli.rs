@@ -7,8 +7,8 @@ use std::process::{Command, Output};
 
 /// The schema file names that `codegen` reads from `spec`.
 const SCHEMAS: &[&str] = &[
-    "Schema_VFPR12_v1.2.3.xsd",
-    "Schema_VFSM10v_1.0.2.xsd",
+    "Schema_VFPR12_v1.2.4.xsd",
+    "Schema_VFSM10_v1.0.3.xsd",
     "MessaggiTypes_v1.1.xsd",
     "MessaggiFatturaTypes_v1.0.xsd",
 ];

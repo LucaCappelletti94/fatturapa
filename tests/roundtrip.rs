@@ -28,7 +28,7 @@ use proptest::prelude::*;
 use proptest::property_test;
 
 /// A random ordinary invoice writes, validates against
-/// `Schema_VFPR12_v1.2.3.xsd`, re-reads and compares equal.
+/// `Schema_VFPR12_v1.2.4.xsd`, re-reads and compares equal.
 #[property_test(config = ProptestConfig {
     cases: 64,
     ..ProptestConfig::default()
@@ -42,7 +42,7 @@ fn round_trip_fattura_elettronica(seed: u64) {
 }
 
 /// A random simplified invoice writes, validates against
-/// `Schema_VFSM10v_1.0.2.xsd`, re-reads and compares equal.
+/// `Schema_VFSM10_v1.0.3.xsd`, re-reads and compares equal.
 #[property_test(config = ProptestConfig {
     cases: 64,
     ..ProptestConfig::default()

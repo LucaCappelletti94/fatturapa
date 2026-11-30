@@ -22,11 +22,11 @@ use libfuzzer_sys::fuzz_target;
 /// The schemas, anchored to the crate root that contains this fuzz crate.
 const FPR12_SCHEMA: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../spec/Schema_VFPR12_v1.2.3.xsd"
+    "/../spec/Schema_VFPR12_v1.2.4.xsd"
 );
 const FSM10_SCHEMA: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../spec/Schema_VFSM10v_1.0.2.xsd"
+    "/../spec/Schema_VFSM10_v1.0.3.xsd"
 );
 const SDI_SCHEMA: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
