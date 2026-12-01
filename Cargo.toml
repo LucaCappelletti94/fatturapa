@@ -17,6 +17,7 @@ include = [
     "/spec",
     "!/spec/*.pdf",
     "/tests/compile_fail",
+    "/tests/database.rs",
     "/tests/document_types.rs",
     "/tests/encoding.rs",
     "/tests/field_tables.rs",
@@ -49,6 +50,7 @@ cms = { version = "=0.3.0-rc.2", default-features = false }
 const-oid = { version = "0.10.3", features = ["db"] }
 # Signers write the SignedData in BER, with indefinite lengths and the content split into fragments.
 der = { version = "0.8.3", features = ["alloc", "ber", "derive"] }
+diesel = { version = "2.4.0", default-features = false, optional = true }
 digest = "0.11.3"
 email_address = { version = "0.2.9", default-features = false }
 encoding_rs = "0.8.13"
@@ -72,6 +74,12 @@ xsd-parser-types = { version = "0.4.0", features = ["quick-xml"] }
 trust-list = []
 # Identifiers, amounts and dates serialise through their own string forms, so only the country and currency enums need their crates' serde support.
 serde = ["dep:serde", "iso_country/serde", "iso_currency/with-serde"]
+# The column mappings the backend features share. Enabled by each of them.
+diesel = ["dep:diesel"]
+diesel-postgres = ["diesel", "diesel/postgres_backend"]
+diesel-sqlite = ["diesel", "diesel/sqlite"]
+diesel-mysql = ["diesel", "diesel/mysql_backend"]
+diesel-mariadb = ["diesel", "diesel/mariadb_backend"]
 
 [dev-dependencies]
 base64 = "0.23.1"
@@ -79,6 +87,8 @@ calamine = "0.38.0"
 cms = { version = "=0.3.0-rc.2", default-features = false }
 const-oid = { version = "0.10.3", features = ["db"] }
 der = { version = "0.8.3", features = ["alloc", "ber", "derive"] }
+# Connections for every backend the `diesel-*` features map, linking libpq, libmysqlclient and libsqlite3.
+diesel = { version = "2.4.0", default-features = false, features = ["mariadb", "mysql", "postgres", "sqlite"] }
 digest = "0.11.3"
 ecdsa = "0.17.0"
 iso_country = "0.1.4"

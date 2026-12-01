@@ -19,11 +19,37 @@ env:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services: &databases
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fatturapa
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: fatturapa
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping --password=root" --health-interval 5s --health-retries 20
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: fatturapa
+        ports: ["3307:3306"]
+        options: --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-retries 20
+    env: &database-urls
+      FATTURAPA_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/fatturapa
+      FATTURAPA_MYSQL_URL: mysql://root:root@127.0.0.1:3306/fatturapa
+      FATTURAPA_MARIADB_URL: mariadb://root:root@127.0.0.1:3307/fatturapa
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install --yes libxml2-utils
+      - run: sudo apt-get update && sudo apt-get install --yes libxml2-utils libpq-dev libmysqlclient-dev libsqlite3-dev
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
       - run: cargo fmt --all --check
       - run: shellcheck -x -S warning tests/fixtures/generate.sh
@@ -31,6 +57,10 @@ jobs:
       - run: cargo clippy --workspace --all-targets --all-features --locked
       - run: cargo check -p fatturapa --no-default-features --locked
       - run: cargo check -p fatturapa --features serde --locked
+      - run: cargo check -p fatturapa --features diesel-postgres --locked
+      - run: cargo check -p fatturapa --features diesel-sqlite --locked
+      - run: cargo check -p fatturapa --features diesel-mysql --locked
+      - run: cargo check -p fatturapa --features diesel-mariadb --locked
       - run: cargo doc --no-deps --all-features --locked
         env:
           RUSTDOCFLAGS: -D warnings
@@ -42,6 +72,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install --yes libpq-dev libmysqlclient-dev libsqlite3-dev
       - run: rustup toolchain install nightly --profile minimal --component clippy && rustup default nightly
       - run: cargo clippy --workspace --all-targets --all-features --locked
 
@@ -56,11 +87,13 @@ jobs:
 
   minimal-versions:
     runs-on: ubuntu-latest
+    services: *databases
+    env: *database-urls
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install --yes libxml2-utils
+      - run: sudo apt-get update && sudo apt-get install --yes libxml2-utils libpq-dev libmysqlclient-dev libsqlite3-dev
       - run: rustup toolchain install nightly --profile minimal && rustup default nightly
       - run: cargo update -Z direct-minimal-versions
       - run: cargo test -p fatturapa --all-targets --all-features
@@ -70,13 +103,17 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    services: *databases
     env:
       RUSTFLAGS: ""
+      FATTURAPA_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/fatturapa
+      FATTURAPA_MYSQL_URL: mysql://root:root@127.0.0.1:3306/fatturapa
+      FATTURAPA_MARIADB_URL: mariadb://root:root@127.0.0.1:3307/fatturapa
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install --yes libxml2-utils
+      - run: sudo apt-get update && sudo apt-get install --yes libxml2-utils libpq-dev libmysqlclient-dev libsqlite3-dev
       - run: rustup toolchain install nightly --profile minimal --component llvm-tools-preview && rustup default nightly
       - uses: taiki-e/install-action@b80e2bb2635f28eb98b9fce1e2f0887e1535c6b2 # v2.90.0
         with:

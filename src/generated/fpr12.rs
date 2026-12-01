@@ -3045,11 +3045,20 @@ impl WithDeserializer for FatturaElettronicaHeaderTypeContent {
     type Deserializer = quick_xml_deserialize::FatturaElettronicaHeaderTypeContentDeserializer;
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[cfg_attr(
+    feature = "diesel",
+    derive(diesel::expression::AsExpression, diesel::deserialize::FromSqlRow)
+)]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Text))]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Binary))]
+#[cfg_attr(feature = "diesel-postgres", diesel(sql_type = crate::diesel::Xml))]
 pub struct FatturaElettronicaType {
     pub versione: FormatoTrasmissioneType,
     pub sistema_emittente: Option<String10Type>,
     pub content: FatturaElettronicaTypeContent,
 }
+#[cfg(feature = "diesel")]
+crate::diesel::impl_sql!(FatturaElettronicaType);
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FatturaElettronicaTypeContent {
     pub fattura_elettronica_header: FatturaElettronicaHeaderType,

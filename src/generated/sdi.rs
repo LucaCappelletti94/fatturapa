@@ -237,10 +237,19 @@ pub type UnsignedShortType = u16;
 pub type AnnoFatturaType = usize;
 pub type AttestazioneTrasmissioneFattura = AttestazioneTrasmissioneFatturaType;
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[cfg_attr(
+    feature = "diesel",
+    derive(diesel::expression::AsExpression, diesel::deserialize::FromSqlRow)
+)]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Text))]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Binary))]
+#[cfg_attr(feature = "diesel-postgres", diesel(sql_type = crate::diesel::Xml))]
 pub struct AttestazioneTrasmissioneFatturaType {
     pub versione: VersioneType,
     pub content: AttestazioneTrasmissioneFatturaTypeContent,
 }
+#[cfg(feature = "diesel")]
+crate::diesel::impl_sql!(AttestazioneTrasmissioneFatturaType);
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AttestazioneTrasmissioneFatturaTypeContent {
     pub identificativo_sd_i: IdentificativoSdIType,
@@ -597,10 +606,19 @@ impl WithDeserializer for ListaErroriTypeContent {
 pub type MessageIdType = String;
 pub type MetadatiInvioFile = MetadatiInvioFileType;
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[cfg_attr(
+    feature = "diesel",
+    derive(diesel::expression::AsExpression, diesel::deserialize::FromSqlRow)
+)]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Text))]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Binary))]
+#[cfg_attr(feature = "diesel-postgres", diesel(sql_type = crate::diesel::Xml))]
 pub struct MetadatiInvioFileType {
     pub versione: VersioneType,
     pub content: MetadatiInvioFileTypeContent,
 }
+#[cfg(feature = "diesel")]
+crate::diesel::impl_sql!(MetadatiInvioFileType);
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MetadatiInvioFileTypeContent {
     pub identificativo_sd_i: IdentificativoSdIType,
@@ -684,11 +702,20 @@ impl WithDeserializer for MetadatiInvioFileTypeContent {
 pub type NomeFileType = String;
 pub type NotificaDecorrenzaTermini = NotificaDecorrenzaTerminiType;
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[cfg_attr(
+    feature = "diesel",
+    derive(diesel::expression::AsExpression, diesel::deserialize::FromSqlRow)
+)]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Text))]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Binary))]
+#[cfg_attr(feature = "diesel-postgres", diesel(sql_type = crate::diesel::Xml))]
 pub struct NotificaDecorrenzaTerminiType {
     pub versione: VersioneType,
     pub intermediario_con_duplice_ruolo: Option<StringType>,
     pub content: NotificaDecorrenzaTerminiTypeContent,
 }
+#[cfg(feature = "diesel")]
+crate::diesel::impl_sql!(NotificaDecorrenzaTerminiType);
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NotificaDecorrenzaTerminiTypeContent {
     pub identificativo_sd_i: IdentificativoSdIType,
@@ -775,10 +802,19 @@ impl WithDeserializer for NotificaDecorrenzaTerminiTypeContent {
 pub type NotificaEsito = NotificaEsitoType;
 pub type NotificaEsitoCommittente = NotificaEsitoCommittenteType;
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[cfg_attr(
+    feature = "diesel",
+    derive(diesel::expression::AsExpression, diesel::deserialize::FromSqlRow)
+)]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Text))]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Binary))]
+#[cfg_attr(feature = "diesel-postgres", diesel(sql_type = crate::diesel::Xml))]
 pub struct NotificaEsitoCommittenteType {
     pub versione: VersioneType,
     pub content: NotificaEsitoCommittenteTypeContent,
 }
+#[cfg(feature = "diesel")]
+crate::diesel::impl_sql!(NotificaEsitoCommittenteType);
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NotificaEsitoCommittenteTypeContent {
     pub identificativo_sd_i: IdentificativoSdIType,
@@ -861,11 +897,20 @@ impl WithDeserializer for NotificaEsitoCommittenteTypeContent {
     type Deserializer = quick_xml_deserialize::NotificaEsitoCommittenteTypeContentDeserializer;
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[cfg_attr(
+    feature = "diesel",
+    derive(diesel::expression::AsExpression, diesel::deserialize::FromSqlRow)
+)]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Text))]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Binary))]
+#[cfg_attr(feature = "diesel-postgres", diesel(sql_type = crate::diesel::Xml))]
 pub struct NotificaEsitoType {
     pub versione: VersioneType,
     pub intermediario_con_duplice_ruolo: Option<StringType>,
     pub content: NotificaEsitoTypeContent,
 }
+#[cfg(feature = "diesel")]
+crate::diesel::impl_sql!(NotificaEsitoType);
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NotificaEsitoTypeContent {
     pub identificativo_sd_i: IdentificativoSdIType,
@@ -946,10 +991,19 @@ impl WithDeserializer for NotificaEsitoTypeContent {
 }
 pub type NotificaMancataConsegna = NotificaMancataConsegnaType;
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[cfg_attr(
+    feature = "diesel",
+    derive(diesel::expression::AsExpression, diesel::deserialize::FromSqlRow)
+)]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Text))]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Binary))]
+#[cfg_attr(feature = "diesel-postgres", diesel(sql_type = crate::diesel::Xml))]
 pub struct NotificaMancataConsegnaType {
     pub versione: VersioneType,
     pub content: NotificaMancataConsegnaTypeContent,
 }
+#[cfg(feature = "diesel")]
+crate::diesel::impl_sql!(NotificaMancataConsegnaType);
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NotificaMancataConsegnaTypeContent {
     pub identificativo_sd_i: IdentificativoSdIType,
@@ -1034,10 +1088,19 @@ impl WithDeserializer for NotificaMancataConsegnaTypeContent {
 }
 pub type NotificaScarto = NotificaScartoType;
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[cfg_attr(
+    feature = "diesel",
+    derive(diesel::expression::AsExpression, diesel::deserialize::FromSqlRow)
+)]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Text))]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Binary))]
+#[cfg_attr(feature = "diesel-postgres", diesel(sql_type = crate::diesel::Xml))]
 pub struct NotificaScartoType {
     pub versione: VersioneType,
     pub content: NotificaScartoTypeContent,
 }
+#[cfg(feature = "diesel")]
+crate::diesel::impl_sql!(NotificaScartoType);
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NotificaScartoTypeContent {
     pub identificativo_sd_i: IdentificativoSdIType,
@@ -1122,11 +1185,20 @@ pub type NumeroFatturaType = String;
 pub type PecMessageIdType = String;
 pub type RicevutaConsegna = RicevutaConsegnaType;
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[cfg_attr(
+    feature = "diesel",
+    derive(diesel::expression::AsExpression, diesel::deserialize::FromSqlRow)
+)]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Text))]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Binary))]
+#[cfg_attr(feature = "diesel-postgres", diesel(sql_type = crate::diesel::Xml))]
 pub struct RicevutaConsegnaType {
     pub versione: VersioneType,
     pub intermediario_con_duplice_ruolo: Option<StringType>,
     pub content: RicevutaConsegnaTypeContent,
 }
+#[cfg(feature = "diesel")]
+crate::diesel::impl_sql!(RicevutaConsegnaType);
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RicevutaConsegnaTypeContent {
     pub identificativo_sd_i: IdentificativoSdIType,
@@ -1369,10 +1441,19 @@ impl WithDeserializer for RiferimentoFatturaTypeContent {
 }
 pub type ScartoEsitoCommittente = ScartoEsitoCommittenteType;
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[cfg_attr(
+    feature = "diesel",
+    derive(diesel::expression::AsExpression, diesel::deserialize::FromSqlRow)
+)]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Text))]
+#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Binary))]
+#[cfg_attr(feature = "diesel-postgres", diesel(sql_type = crate::diesel::Xml))]
 pub struct ScartoEsitoCommittenteType {
     pub versione: VersioneType,
     pub content: ScartoEsitoCommittenteTypeContent,
 }
+#[cfg(feature = "diesel")]
+crate::diesel::impl_sql!(ScartoEsitoCommittenteType);
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ScartoEsitoCommittenteTypeContent {
     pub identificativo_sd_i: IdentificativoSdIType,

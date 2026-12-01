@@ -27,12 +27,44 @@ use xsd_parser_types::misc::Namespace;
 const W3C_XMDSIG: &str =
     "http://www.w3.org/TR/2002/REC-xmldsig-core-20020212/xmldsig-core-schema.xsd";
 
-/// The vendored schemas and the `src/generated` module each one feeds, by file name.
-const SCHEMAS: &[(&str, &str)] = &[
-    ("Schema_VFPR12_v1.2.4.xsd", "fpr12"),
-    ("Schema_VFSM10_v1.0.3.xsd", "fsm10"),
-    ("MessaggiTypes_v1.1.xsd", "sdi"),
-    ("MessaggiFatturaTypes_v1.0.xsd", "messaggi_fattura"),
+/// The vendored schemas, the `src/generated` module each one feeds, and the
+/// structs of its root elements, which implement `Document`.
+const SCHEMAS: &[(&str, &str, &[&str])] = &[
+    (
+        "Schema_VFPR12_v1.2.4.xsd",
+        "fpr12",
+        &["FatturaElettronicaType"],
+    ),
+    (
+        "Schema_VFSM10_v1.0.3.xsd",
+        "fsm10",
+        &["FatturaElettronicaType"],
+    ),
+    (
+        "MessaggiTypes_v1.1.xsd",
+        "sdi",
+        &[
+            "AttestazioneTrasmissioneFatturaType",
+            "MetadatiInvioFileType",
+            "NotificaDecorrenzaTerminiType",
+            "NotificaEsitoCommittenteType",
+            "NotificaEsitoType",
+            "NotificaMancataConsegnaType",
+            "NotificaScartoType",
+            "RicevutaConsegnaType",
+            "ScartoEsitoCommittenteType",
+        ],
+    ),
+    (
+        "MessaggiFatturaTypes_v1.0.xsd",
+        "messaggi_fattura",
+        &[
+            "FileMetadatiType",
+            "RicevutaConsegnaType",
+            "RicevutaImpossibilitaRecapitoType",
+            "RicevutaScartoType",
+        ],
+    ),
 ];
 
 /// What one run of the generator does.
@@ -72,7 +104,7 @@ fn run(root: &Path, mode: Mode) -> Result<()> {
     let generated_dir = root.join("src/generated");
     match mode {
         Mode::SpecVersion => {
-            for (schema, _) in SCHEMAS {
+            for (schema, _, _) in SCHEMAS {
                 let text = read(&spec_dir.join(schema), schema)?;
                 println!("{schema} {}", spec_version(&text)?);
             }
@@ -80,10 +112,10 @@ fn run(root: &Path, mode: Mode) -> Result<()> {
         }
         Mode::Check => {
             let mut stale = Vec::new();
-            for (schema, module) in SCHEMAS {
+            for (schema, module, roots) in SCHEMAS {
                 let path = generated_dir.join(format!("{module}.rs"));
                 let current = std::fs::read_to_string(&path).unwrap_or_default();
-                if current != fresh_module(&spec_dir, schema)? {
+                if current != fresh_module(&spec_dir, schema, roots)? {
                     stale.push(schema.to_owned());
                 }
             }
@@ -99,9 +131,9 @@ fn run(root: &Path, mode: Mode) -> Result<()> {
         Mode::Write => {
             std::fs::create_dir_all(&generated_dir)
                 .with_context(|| format!("creating {}", generated_dir.display()))?;
-            for (schema, module) in SCHEMAS {
+            for (schema, module, roots) in SCHEMAS {
                 let path = generated_dir.join(format!("{module}.rs"));
-                std::fs::write(&path, fresh_module(&spec_dir, schema)?)
+                std::fs::write(&path, fresh_module(&spec_dir, schema, roots)?)
                     .with_context(|| format!("writing {}", path.display()))?;
             }
             Ok(())
@@ -110,11 +142,11 @@ fn run(root: &Path, mode: Mode) -> Result<()> {
 }
 
 /// The formatted source of the generated module for `schema`, fresh from the
-/// schemas at `spec_dir`.
-fn fresh_module(spec_dir: &Path, schema: &str) -> Result<String> {
+/// schemas at `spec_dir`, with the `diesel` mappings on its `roots`.
+fn fresh_module(spec_dir: &Path, schema: &str, roots: &[&str]) -> Result<String> {
     let text = read(&spec_dir.join(schema), schema)?;
     let version = spec_version(&text)?;
-    let body = generate(spec_dir, schema)?;
+    let body = generate(spec_dir, schema, roots)?;
     Ok(format!(
         "//! Generated from `spec/{schema}`, version {version}.\n{body}"
     ))
@@ -159,8 +191,9 @@ fn attribute(tag: &str, name: &str) -> Result<String> {
     Ok(body[..end].to_owned())
 }
 
-/// Drives the `xsd-parser` pipeline for one schema and returns the formatted module.
-fn generate(spec_dir: &Path, schema: &str) -> Result<String> {
+/// Drives the `xsd-parser` pipeline for one schema and returns the formatted
+/// module, with the `diesel` mappings on the structs named in `roots`.
+fn generate(spec_dir: &Path, schema: &str, roots: &[&str]) -> Result<String> {
     let schema_path = spec_dir.join(schema);
     let mut parser: Parser<CatalogResolver> = Parser::new().with_resolver(CatalogResolver {
         spec_dir: spec_dir.to_path_buf(),
@@ -214,6 +247,8 @@ fn generate(spec_dir: &Path, schema: &str) -> Result<String> {
     let mut file = syn::parse2(module.to_token_stream())
         .with_context(|| format!("parsing the generated source of {schema}"))?;
     mark_enumerations_non_exhaustive(&mut file);
+    map_roots_to_diesel(&mut file, roots)
+        .with_context(|| format!("mapping the roots of {schema}"))?;
     Ok(unparse(&file))
 }
 
@@ -232,6 +267,50 @@ fn mark_enumerations_non_exhaustive(file: &mut syn::File) {
             enumeration.attrs.push(syn::parse_quote!(#[non_exhaustive]));
         }
     }
+}
+
+/// Derives the `diesel` expression and row traits on the struct of every
+/// root element in `roots`, and follows the struct with the invocation that
+/// implements its column mappings, all behind the `diesel` features. A
+/// derive only attaches where the struct is declared, so the generated
+/// module carries it.
+///
+/// # Errors
+///
+/// Fails when a struct in `roots` is not in `file`.
+fn map_roots_to_diesel(file: &mut syn::File, roots: &[&str]) -> Result<()> {
+    let mut mapped = Vec::with_capacity(roots.len());
+    let mut items = Vec::with_capacity(file.items.len() + roots.len());
+    for mut item in std::mem::take(&mut file.items) {
+        let root = match &mut item {
+            syn::Item::Struct(structure) if roots.iter().any(|root| structure.ident == root) => {
+                structure.attrs.extend([
+                    syn::parse_quote!(#[cfg_attr(feature = "diesel", derive(diesel::expression::AsExpression, diesel::deserialize::FromSqlRow))]),
+                    syn::parse_quote!(#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Text))]),
+                    syn::parse_quote!(#[cfg_attr(feature = "diesel", diesel(sql_type = diesel::sql_types::Binary))]),
+                    syn::parse_quote!(#[cfg_attr(feature = "diesel-postgres", diesel(sql_type = crate::diesel::Xml))]),
+                ]);
+                Some(structure.ident.clone())
+            }
+            _ => None,
+        };
+        items.push(item);
+        if let Some(ident) = root {
+            items.push(syn::parse_quote!(
+                #[cfg(feature = "diesel")]
+                crate::diesel::impl_sql!(#ident);
+            ));
+            mapped.push(ident);
+        }
+    }
+    file.items = items;
+    let missing: Vec<&str> = roots
+        .iter()
+        .copied()
+        .filter(|root| !mapped.iter().any(|ident| ident == root))
+        .collect();
+    anyhow::ensure!(missing.is_empty(), "no struct {}", missing.join(", "));
+    Ok(())
 }
 
 /// Resolver that mirrors `spec/catalog.xml`: the W3C XML-DSig URL maps onto the
