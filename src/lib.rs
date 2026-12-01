@@ -3,6 +3,8 @@
 
 pub mod amount;
 pub mod date;
+#[cfg(feature = "diesel")]
+pub mod diesel;
 pub mod error;
 pub mod filename;
 pub mod generated;

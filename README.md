@@ -12,7 +12,7 @@ Reading and writing of every `FatturaPA` invoice and SDI message, in Rust.
 - types generated from the official XSD schemas, so a document round-trips through the schema it was written for
 - a typed construction API whose `build` runs the official SDI checks and the specification rules the SDI does not enforce, writing the stamp duty when the lines owe it
 - signed `.xml.p7m` files unwrapped and verified, `XAdES` signed `.xml` files verified, with the `trust-list` feature reading the `AgID` trust anchors
-- an optional `serde` feature
+- an optional `serde` feature, and `diesel-postgres`, `diesel-sqlite`, `diesel-mysql` and `diesel-mariadb` features storing every document in text and binary columns, and in `xml` columns on `PostgreSQL`
 
 ```rust
 # fn main() -> Result<(), Box<dyn std::error::Error>> {
