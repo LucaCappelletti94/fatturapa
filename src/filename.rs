@@ -17,9 +17,11 @@
 //!
 //! The rules come from the nomenclature sections of the `SDI` technical
 //! specification. The country code is an `ISO 3166-1` alpha-2 code in upper
-//! case. The identifier is 11 to 16 characters long for the country `IT` and
-//! 2 to 28 characters otherwise. The file progressive is alphanumeric with
-//! at most 5 characters, and the message progressive at most 3. The
+//! case, or `UB` and `II` for an invoice in `UBL` and `CII`, which take the
+//! place of the country per section 3.1 of the `SDI` rules for invoices under
+//! d.lgs. 148/2018. The identifier is 11 to 16 characters long for the country
+//! `IT` and 2 to 28 characters otherwise. The file progressive is alphanumeric
+//! with at most 5 characters, and the message progressive at most 3. The
 //! identifier is checked as alphanumeric for the same alphabet, since the
 //! separators of the name are underscores and every example in the
 //! specification uses letters and digits.
@@ -30,8 +32,9 @@ use std::str::FromStr;
 /// Why an `SDI` file name is invalid.
 #[derive(Clone, Debug, thiserror::Error, PartialEq, Eq)]
 pub enum NameError {
-    /// The country code is not an `ISO 3166-1` alpha-2 code in upper case.
-    #[error("the country code {0:?} is not an ISO 3166-1 alpha-2 code in upper case")]
+    /// The country code is neither an `ISO 3166-1` alpha-2 code in upper case
+    /// nor `UB` or `II`.
+    #[error("the country code {0:?} is not an ISO 3166-1 alpha-2 code in upper case, UB or II")]
     Country(String),
 
     /// The sender identifier is outside the length limits of its country.
@@ -169,7 +172,7 @@ impl From<MessageKind> for String {
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(try_from = "String", into = "String"))]
 pub struct InvoiceName {
-    /// The country code, as in `IT`.
+    /// The country code, as in `IT`, or `UB` and `II` for `UBL` and `CII`.
     country: String,
     /// The `VAT` number or the fiscal code of the subject.
     identifier: String,
@@ -212,7 +215,8 @@ impl InvoiceName {
         self
     }
 
-    /// The country code, as in `IT`.
+    /// The country code, as in `IT`, or `UB` and `II` for an invoice in `UBL`
+    /// and `CII`.
     #[must_use]
     pub fn country(&self) -> &str {
         &self.country
@@ -430,11 +434,13 @@ impl From<MessageName> for String {
     }
 }
 
-/// Checks the `ISO 3166-1` alpha-2 country code.
+/// Checks the `ISO 3166-1` alpha-2 country code, or the `UB` and `II` codes
+/// of an invoice in `UBL` and `CII`.
 fn check_country(country: &str) -> Result<(), NameError> {
-    if country.len() == 2
-        && country.chars().all(|c| c.is_ascii_uppercase())
-        && country.parse::<iso_country::Country>().is_ok()
+    if matches!(country, "UB" | "II")
+        || (country.len() == 2
+            && country.chars().all(|c| c.is_ascii_uppercase())
+            && country.parse::<iso_country::Country>().is_ok())
     {
         Ok(())
     } else {

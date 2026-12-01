@@ -121,6 +121,32 @@ fn country_code_is_an_iso_3166_code() {
 }
 
 #[test]
+fn ubl_and_cii_codes_take_the_place_of_the_country() {
+    // The examples of the SDI rules for invoices in UBL and CII.
+    for (name, code, identifier, progressive) in [
+        ("UB12345678901_00003.xml", "UB", "12345678901", "00003"),
+        ("II99999999999_00002.xml.p7m", "II", "99999999999", "00002"),
+    ] {
+        let parsed = name.parse::<InvoiceName>().expect("the name is valid");
+        assert_eq!(parsed.country(), code);
+        assert_eq!(parsed.identifier(), identifier);
+        assert_eq!(parsed.progressive(), progressive);
+        assert_eq!(parsed.to_string(), name);
+    }
+    let message = "UB01234567890_00338_NS_001.xml"
+        .parse::<MessageName>()
+        .expect("the rejection of a UBL invoice is valid");
+    assert_eq!(message.invoice().country(), "UB");
+    assert_eq!(message.kind(), MessageKind::Ns);
+    for code in ["ub", "Ii"] {
+        assert!(
+            InvoiceName::new(code, "12345678901", "00001").is_err(),
+            "{code:?} is not upper case"
+        );
+    }
+}
+
+#[test]
 fn parse_rejects_wrong_extensions() {
     for name in [
         "IT01234567890_00001",
